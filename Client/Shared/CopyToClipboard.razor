@@ -12,18 +12,18 @@
         @Result
     </span>
 
-    <div class="d-flex flex-wrap gap-2 mt-2" aria-label="Dictation actions">
+    <div class="dictation-actions d-flex flex-wrap gap-2 mt-2" aria-label="Dictation actions">
         <a class="btn btn-secondary" href="clipboard" title="View saved snippets" aria-label="View saved snippets">
-            <span class="oi oi-list" aria-hidden="true"></span> View snippets
+            <span class="oi oi-list" aria-hidden="true"></span> <span class="dictation-button-caption">View snippets</span>
         </a>
         <button type="button" class="btn btn-primary" @onclick="CopyTextToClipboard" title="Copy the dictation text to the clipboard" aria-label="Copy dictation text">
-            <span class="oi oi-clipboard" aria-hidden="true"></span> Copy
+            <span class="oi oi-clipboard" aria-hidden="true"></span> <span class="dictation-button-caption">Copy</span>
         </button>
         <button type="button" class="btn btn-danger" @onclick="ClearDictationAsync" title="Clear the dictation textbox" aria-label="Clear dictation text">
-            <span class="oi oi-trash" aria-hidden="true"></span> Clear
+            <span class="oi oi-trash" aria-hidden="true"></span> <span class="dictation-button-caption">Clear</span>
         </button>
         <button type="button" class="btn btn-success" @onclick="AddToDoAsync" title="Save the dictation text as a snippet" aria-label="Save dictation as snippet">
-            <span class="oi oi-check" aria-hidden="true"></span> Save
+            <span class="oi oi-check" aria-hidden="true"></span> <span class="dictation-button-caption">Save</span>
         </button>
     </div>
 </div>

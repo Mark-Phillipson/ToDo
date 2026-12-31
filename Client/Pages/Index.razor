@@ -1,6 +1,8 @@
 @page "/"
 
-<div class="d-lg-none"><CopyToClipboard Rows="12"></CopyToClipboard></div>
+<div class="dictation-page-content">
+    <CopyToClipboard Rows="9" />
+</div>
 <hr />
 <div class="jumbotron">
     <h1 class="display-4">Welcome to Local Snippets Manager!</h1>
@@ -16,9 +18,9 @@
 </div>
 <hr />
 <div class="d-flex flex-column flex-md-row justify-content-center align-items-center gap-3 my-3">
-    <button class="btn btn-success px-4 py-2" @onclick="InstallPWA">Install PWA</button>
-    <button class="btn btn-warning px-4 py-2" @onclick="RefreshApp">Refresh App from Source</button>
-    <a class="btn btn-primary px-4 py-2" href="https://github.com/Mark-Phillipson/ToDo" role="button">Github Repo</a>
+    <button class="btn btn-success px-4 py-2" title="Install this app as a progressive web app" @onclick="InstallPWA">Install PWA</button>
+    <button class="btn btn-warning px-4 py-2" title="Refresh the app to load the latest published version" @onclick="RefreshApp">Refresh App from Source</button>
+    <a class="btn btn-primary px-4 py-2" href="https://github.com/Mark-Phillipson/ToDo" role="button" title="Open the project on GitHub">Github Repo</a>
 </div>
 
 @code {
@@ -28,8 +30,7 @@
     {
         if (JS != null)
         {
-            var outcome = await JS.InvokeAsync<string>("installPWA");
-            // Optionally show a message based on outcome
+            await JS.InvokeAsync<string>("installPWA");
         }
     }
 

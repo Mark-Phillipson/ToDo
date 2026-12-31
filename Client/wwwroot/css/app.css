@@ -169,6 +169,20 @@ textarea.form-control {
     min-height: 80px;
 }
 
+@media (max-width: 575.98px) {
+    .content.dictation-page-content {
+        padding-left: 0;
+        padding-right: 0;
+    }
+
+    .dictation-card {
+        padding-left: 0 !important;
+        padding-right: 0 !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+    }
+}
+
 .valid.modified:not([type=checkbox]) {
     outline: 2px solid var(--secondary-color);
     outline-offset: 2px;
@@ -286,4 +300,10 @@ textarea.form-control {
 @keyframes spin {
     0% { transform: rotate(0deg); }
     100% { transform: rotate(360deg); }
+}
+
+/* Keep dictation action captions visible at every viewport size. */
+.dictation-actions .dictation-button-caption {
+    display: inline !important;
+    visibility: visible !important;
 }

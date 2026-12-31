@@ -1,6 +1,6 @@
 {
-  "name": "Local Snippets Manager",
-  "short_name": "snippets",
+  "name": "Snippet Manager",
+  "short_name": "Snippet Manager",
   "start_url": "./",
   "display": "standalone",
   "background_color": "#ffffff",

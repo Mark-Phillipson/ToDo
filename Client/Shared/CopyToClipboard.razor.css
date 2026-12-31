@@ -1,3 +1,17 @@
 #DictationBox {
   overflow-y: auto;   /* or hidden if you implement auto-grow JS */
 }
+
+.dictation-button-caption-mobile {
+  display: none;
+}
+
+@media (max-width: 575.98px) {
+  .dictation-button-caption-desktop {
+    display: none;
+  }
+
+  .dictation-button-caption-mobile {
+    display: inline;
+  }
+}

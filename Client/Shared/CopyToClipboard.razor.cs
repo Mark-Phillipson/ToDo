@@ -36,6 +36,7 @@ namespace BlazorApp.Client.Shared
         private ElementReference CutLeftButton;
         private ElementReference RemoveWordButton;
         private bool focusWordActionAfterRender;
+        private bool wordEditorExpanded = true;
         // Split on punctuation separators and camel/Pascal case boundaries while
         // keeping source positions intact so edits preserve the original spelling.
         private MatchCollection WordMatches => Regex.Matches(Text ?? string.Empty,
@@ -63,6 +64,8 @@ namespace BlazorApp.Client.Shared
         }
 
         private void ViewSnippets() => NavigationManager.NavigateTo("clipboard");
+
+        private void ToggleWordEditor() => wordEditorExpanded = !wordEditorExpanded;
 
         private void CutLeft(int index)
         {

@@ -4,7 +4,7 @@
 
 @media (max-width: 575.98px) {
   #DictationBox {
-    height: calc(1.5em * 6 + 1.25rem + 2px);
+    height: calc(1.5em * 5 + 1.25rem + 2px);
   }
 }
 
@@ -12,6 +12,34 @@
   padding: 0.75rem;
   border: 1px solid var(--bs-border-color, #666);
   border-radius: 0.5rem;
+}
+
+.dictation-word-editor-toggle {
+  width: 100%;
+  min-height: 44px;
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  cursor: pointer;
+  font-weight: 600;
+  color: inherit;
+  text-align: left;
+  background: transparent;
+  border: 0;
+  padding: 0;
+}
+
+.dictation-word-editor-chevron {
+  width: 0.65rem;
+  height: 0.65rem;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(-45deg);
+  transition: transform 0.15s ease;
+}
+
+.dictation-word-editor-toggle[aria-expanded="true"] .dictation-word-editor-chevron {
+  transform: rotate(45deg);
 }
 
 .dictation-word-button {
@@ -33,9 +61,5 @@
   .dictation-button-caption-mobile {
     display: inline;
   }
-<<<<<<< HEAD
 }
-=======
-}
->>>>>>> origin/main
 

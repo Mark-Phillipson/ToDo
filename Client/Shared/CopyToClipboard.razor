@@ -8,10 +8,18 @@
     }
     <textarea @ref="DictationTextArea" style="font-size:x-large" rows="@Rows" class="form-control" @bind="Text" @bind:event="oninput" placeholder="Dictate here, then use Copy to copy the text or Save to add it to your snippets." id="DictationBox" aria-label="Dictation text"></textarea>
 
-    @if (WordMatches.Count is > 0 and < 10)
+    @if (WordMatches.Count is > 0 and <= 10)
     {
         <section class="dictation-word-editor mt-3" aria-label="Short dictation word editor">
-            <p class="mb-2">Choose a word, then choose what to keep:</p>
+            <button type="button" class="dictation-word-editor-toggle" @onclick="ToggleWordEditor"
+                    aria-expanded="@wordEditorExpanded" aria-controls="dictation-word-editor-content">
+                <span class="dictation-word-editor-chevron" aria-hidden="true"></span>
+                <span>Word editing (@WordMatches.Count words)</span>
+            </button>
+            @if (wordEditorExpanded)
+            {
+            <div id="dictation-word-editor-content">
+            <p class="mb-2 mt-2">Choose a word, then choose what to keep:</p>
             <div class="d-flex flex-wrap gap-2" aria-label="Words in dictation">
                 @for (var i = 0; i < WordMatches.Count; i++)
                 {
@@ -29,6 +37,8 @@
                 <button type="button" class="btn btn-warning" disabled="@(selectedWordIndex < 0 || selectedWordIndex >= WordMatches.Count - 1)" @onclick="() => CutRight(selectedWordIndex)" aria-label="Cut Right">Cut Right</button>
                 <button @ref="RemoveWordButton" type="button" class="btn btn-danger" disabled="@(selectedWordIndex < 0)" @onclick="() => RemoveWord(selectedWordIndex)" aria-label="Remove">Remove</button>
             </div>
+            </div>
+            }
         </section>
     }
 
@@ -41,13 +51,13 @@
             <span class="oi oi-list" aria-hidden="true"></span> <span class="dictation-button-caption">View</span>
         </button>
 
-        <button type="button" class="btn btn-primary" @onclick="CopyTextToClipboard" title="Copy the dictation text to the clipboard" aria-label="Copy dictation text">
+        <button type="button" class="btn btn-primary" disabled="@string.IsNullOrWhiteSpace(Text)" @onclick="CopyTextToClipboard" title="Copy the dictation text to the clipboard" aria-label="Copy dictation text">
             <span class="oi oi-clipboard" aria-hidden="true"></span> <span class="dictation-button-caption">Copy</span>
         </button>
-        <button type="button" class="btn btn-danger" @onclick="ClearDictationAsync" title="Clear the dictation textbox" aria-label="Clear dictation text">
+        <button type="button" class="btn btn-danger" disabled="@string.IsNullOrWhiteSpace(Text)" @onclick="ClearDictationAsync" title="Clear the dictation textbox" aria-label="Clear dictation text">
             <span class="oi oi-trash" aria-hidden="true"></span> <span class="dictation-button-caption">Clear</span>
         </button>
-        <button type="button" class="btn btn-success" @onclick="AddToDoAsync" title="Save the dictation text as a snippet" aria-label="Save dictation as snippet">
+        <button type="button" class="btn btn-success" disabled="@string.IsNullOrWhiteSpace(Text)" @onclick="AddToDoAsync" title="Save the dictation text as a snippet" aria-label="Save dictation as snippet">
             <span class="oi oi-check" aria-hidden="true"></span> <span class="dictation-button-caption">Save</span>
         </button>
     </div>

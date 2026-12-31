@@ -16,7 +16,7 @@ using BlazorApp.Client.Services;
 
 namespace BlazorApp.Client.Shared
 {
-    public partial class CopyToClipboard
+    public partial class CopyToClipboard : IDisposable
     {
         [Inject] public required ILocalStorageService LocalStorage { get; set; }
         [Inject] public required IJSRuntime JavascriptRuntime { get; set; }
@@ -27,7 +27,6 @@ namespace BlazorApp.Client.Shared
 
         private List<ToDoList> todos = new();
         private bool isOffline = false;
-        private bool _hasFocused;
         private ElementReference DictationTextArea;
         public string Text { get; set; } = string.Empty;
         public string Result { get; set; } = string.Empty;
@@ -40,9 +39,8 @@ namespace BlazorApp.Client.Shared
 
         protected override async Task OnAfterRenderAsync(bool firstRender)
         {
-            if (firstRender && !_hasFocused)
+            if (firstRender)
             {
-                _hasFocused = true;
                 await JavascriptRuntime.InvokeVoidAsync("focusElementById", "DictationBox");
             }
         }

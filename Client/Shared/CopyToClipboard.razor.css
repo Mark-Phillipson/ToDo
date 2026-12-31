@@ -14,6 +14,7 @@
   touch-action: manipulation;
 }
 
+
 .dictation-button-caption-mobile {
   display: none;
 }
@@ -26,4 +27,9 @@
   .dictation-button-caption-mobile {
     display: inline;
   }
+<<<<<<< HEAD
 }
+=======
+}
+>>>>>>> origin/main
+

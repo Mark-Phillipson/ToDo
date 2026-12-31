@@ -2,6 +2,12 @@
   overflow-y: auto;   /* or hidden if you implement auto-grow JS */
 }
 
+@media (max-width: 575.98px) {
+  #DictationBox {
+    height: calc(1.5em * 6 + 1.25rem + 2px);
+  }
+}
+
 .dictation-word-editor {
   padding: 0.75rem;
   border: 1px solid var(--bs-border-color, #666);

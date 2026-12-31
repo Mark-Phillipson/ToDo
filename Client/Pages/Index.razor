@@ -12,6 +12,7 @@
     <p>Click "Install PWA" to add this app to your device for quick access to your local snippets.</p>
     <p>Remember that all snippets are stored locally in your browser, so they won't be available on other devices unless you export them.</p>
     <p>Note this application was originally made with real intelligence (Human)</p>
+    <p>For best experience, use this app on a mobile device or install it as a PWA.</p>
 </div>
 <hr />
 <div class="d-flex flex-column flex-md-row justify-content-center align-items-center gap-3 my-3">
@@ -19,6 +20,7 @@
     <button class="btn btn-warning px-4 py-2" @onclick="RefreshApp">Refresh App from Source</button>
     <a class="btn btn-primary px-4 py-2" href="https://github.com/Mark-Phillipson/ToDo" role="button">Github Repo</a>
 </div>
+
 @code {
     [Inject] IJSRuntime? JS { get; set; }
 

@@ -169,6 +169,20 @@ textarea.form-control {
     min-height: 80px;
 }
 
+@media (max-width: 575.98px) {
+    .content.dictation-page-content {
+        padding-left: 0;
+        padding-right: 0;
+    }
+
+    .dictation-card {
+        padding-left: 0 !important;
+        padding-right: 0 !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+    }
+}
+
 .valid.modified:not([type=checkbox]) {
     outline: 2px solid var(--secondary-color);
     outline-offset: 2px;

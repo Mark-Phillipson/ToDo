@@ -12,6 +12,7 @@ using System.Threading.Tasks;
 using Blazored.LocalStorage.StorageOptions;
 using System.Net.Http;
 using System.Runtime.CompilerServices;
+using System.Text.RegularExpressions;
 using BlazorApp.Client.Services;
 
 namespace BlazorApp.Client.Shared
@@ -24,25 +25,87 @@ namespace BlazorApp.Client.Shared
         [Parameter] public int Rows { get; set; }
         [Inject] public required BlazorApp.Client.Services.OfflineStateService OfflineService { get; set; }
         [Inject] public required ClipboardService ClipboardService { get; set; }
+        [Inject] public required NavigationManager NavigationManager { get; set; }
 
         private List<ToDoList> todos = new();
         private bool isOffline = false;
         private ElementReference DictationTextArea;
         public string Text { get; set; } = string.Empty;
         public string Result { get; set; } = string.Empty;
+        private int selectedWordIndex = -1;
+        private ElementReference CutLeftButton;
+        private ElementReference RemoveWordButton;
+        private bool focusWordActionAfterRender;
+        // Split on punctuation separators and camel/Pascal case boundaries while
+        // keeping source positions intact so edits preserve the original spelling.
+        private MatchCollection WordMatches => Regex.Matches(Text ?? string.Empty,
+            @"[^\s_\-:@.]+?(?:(?<=[a-z0-9])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])|(?=$|[\s_\-:@.]))");
 
-        protected override void OnInitialized()
+        private async Task SelectWord(int index)
         {
-            isOffline = OfflineService.IsOffline;
-            OfflineService.StatusChanged += OnOfflineStatusChanged;
+            selectedWordIndex = index;
+            focusWordActionAfterRender = true;
         }
 
         protected override async Task OnAfterRenderAsync(bool firstRender)
         {
             if (firstRender)
-            {
                 await JavascriptRuntime.InvokeVoidAsync("focusElementById", "DictationBox");
+
+            if (focusWordActionAfterRender)
+            {
+                focusWordActionAfterRender = false;
+                if (selectedWordIndex == 0)
+                    await RemoveWordButton.FocusAsync();
+                else
+                    await CutLeftButton.FocusAsync();
             }
+        }
+
+        private void ViewSnippets() => NavigationManager.NavigateTo("clipboard");
+
+        private void CutLeft(int index)
+        {
+            var words = WordMatches;
+            if (index < 0 || index >= words.Count) return;
+            Text = Text[words[index].Index..].Trim();
+            selectedWordIndex = -1;
+        }
+
+        private void CutRight(int index)
+        {
+            var words = WordMatches;
+            if (index < 0 || index >= words.Count) return;
+            Text = Text[..(words[index].Index + words[index].Length)].TrimEnd('_', '-', ':', '@', '.', ' ', '\t', '\r', '\n');
+            selectedWordIndex = -1;
+        }
+
+        private void RemoveWord(int index)
+        {
+            var words = WordMatches;
+            if (index < 0 || index >= words.Count) return;
+            var word = words[index];
+            // Remove the selected word with an adjacent punctuation separator so
+            // common compound forms and addresses do not leave dangling marks.
+            var removeEnd = word.Index + word.Length;
+            if (removeEnd < Text.Length && IsWordSeparator(Text[removeEnd])) removeEnd++;
+            else if (word.Index > 0 && IsWordSeparator(Text[word.Index - 1]))
+            {
+                Text = Text[..(word.Index - 1)] + Text[removeEnd..];
+                Text = Regex.Replace(Text.Trim(), @"\s+", " ");
+                selectedWordIndex = -1;
+                return;
+            }
+            Text = Regex.Replace((Text[..word.Index] + Text[removeEnd..]).Trim(), @"\s+", " ");
+            selectedWordIndex = -1;
+        }
+
+        private static bool IsWordSeparator(char value) => char.IsWhiteSpace(value) || value is '_' or '-' or ':' or '@' or '.';
+
+        protected override void OnInitialized()
+        {
+            isOffline = OfflineService.IsOffline;
+            OfflineService.StatusChanged += OnOfflineStatusChanged;
         }
 
         private void OnOfflineStatusChanged(bool status)

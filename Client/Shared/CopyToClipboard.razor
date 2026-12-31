@@ -1,4 +1,4 @@
-<div class="position-relative" style="background-color: var(--card-bg); border-radius: var(--border-radius); padding: 1rem; box-shadow: var(--shadow);">
+<div class="position-relative dictation-card" style="background-color: var(--card-bg); border-radius: var(--border-radius); padding: 1rem; box-shadow: var(--shadow);">
 
     @if (isOffline)
     {
@@ -8,14 +8,38 @@
     }
     <textarea @ref="DictationTextArea" style="font-size:x-large" rows="@Rows" class="form-control" @bind="Text" @bind:event="oninput" placeholder="Dictate here, then use Copy to copy the text or Save to add it to your snippets." id="DictationBox" aria-label="Dictation text"></textarea>
 
+    @if (WordMatches.Count is > 0 and < 10)
+    {
+        <section class="dictation-word-editor mt-3" aria-label="Short dictation word editor">
+            <p class="mb-2">Choose a word, then choose what to keep:</p>
+            <div class="d-flex flex-wrap gap-2" aria-label="Words in dictation">
+                @for (var i = 0; i < WordMatches.Count; i++)
+                {
+                    var wordIndex = i;
+                    <button type="button" class="btn @(selectedWordIndex == wordIndex ? "btn-info" : "btn-outline-info") dictation-word-button"
+                            @onclick="() => SelectWord(wordIndex)"
+                            aria-pressed="@(selectedWordIndex == wordIndex)"
+                            aria-label="Word @((wordIndex + 1)): @WordMatches[wordIndex].Value">
+                        @WordMatches[wordIndex].Value
+                    </button>
+                }
+            </div>
+            <div class="d-flex flex-wrap gap-2 mt-2" aria-label="Edit selected word">
+                <button @ref="CutLeftButton" type="button" class="btn btn-warning" disabled="@(selectedWordIndex <= 0)" @onclick="() => CutLeft(selectedWordIndex)" aria-label="Cut Left">Cut Left</button>
+                <button type="button" class="btn btn-warning" disabled="@(selectedWordIndex < 0 || selectedWordIndex >= WordMatches.Count - 1)" @onclick="() => CutRight(selectedWordIndex)" aria-label="Cut Right">Cut Right</button>
+                <button @ref="RemoveWordButton" type="button" class="btn btn-danger" disabled="@(selectedWordIndex < 0)" @onclick="() => RemoveWord(selectedWordIndex)" aria-label="Remove">Remove</button>
+            </div>
+        </section>
+    }
+
     <span class="text-danger" role="status" aria-live="polite">
         @Result
     </span>
 
     <div class="dictation-actions d-flex flex-wrap gap-2 mt-2" aria-label="Dictation actions">
-        <a class="btn btn-secondary" href="clipboard" title="View saved snippets" aria-label="View saved snippets">
+        <button type="button" class="btn btn-secondary" @onclick="ViewSnippets" title="View saved snippets" aria-label="View saved snippets">
             <span class="oi oi-list" aria-hidden="true"></span> <span class="dictation-button-caption">View</span>
-        </a>
+        </button>
         <button type="button" class="btn btn-primary" @onclick="CopyTextToClipboard" title="Copy the dictation text to the clipboard" aria-label="Copy dictation text">
             <span class="oi oi-clipboard" aria-hidden="true"></span> <span class="dictation-button-caption">Copy</span>
         </button>

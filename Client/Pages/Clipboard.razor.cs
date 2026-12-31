@@ -38,15 +38,15 @@ namespace BlazorApp.Client.Pages
                 ? items
                 : items.Where(i => (i.Content ?? string.Empty).IndexOf(SearchTerm ?? string.Empty, StringComparison.OrdinalIgnoreCase) >= 0);
 
-        // Deliberately conservative: only hide long, whitespace-free strings with
-        // several character classes, plus long token-like strings.
+        // Deliberately conservative: hide strings of at least 10 characters with
+        // three or more character classes, plus long token-like strings.
         protected static bool IsPasswordLike(string? content)
         {
             if (string.IsNullOrWhiteSpace(content))
                 return false;
 
             var value = content.Trim();
-            if (value.Length < 12 || value.Any(char.IsWhiteSpace))
+            if (value.Length < 10 || value.Any(char.IsWhiteSpace))
                 return false;
 
             var characterClasses = 0;

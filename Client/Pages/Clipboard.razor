@@ -4,7 +4,7 @@
 <h1>Snippets</h1>
 
 <div class="mb-3">
-    <input class="form-control" placeholder="Search Snippets" @bind="SearchTerm" @bind:event="oninput" />
+    <input class="form-control" placeholder="Search Snippets" aria-label="Search snippets" @bind="SearchTerm" @bind:event="oninput" />
 </div>
 
 <!-- Desktop / larger screens: table layout -->
@@ -15,21 +15,42 @@
                 <th>Captured</th>
                 <th>Content</th>
                 <th>Pinned</th>
-                <th></th>
+                <th>Actions</th>
             </tr>
         </thead>
         <tbody>
             @foreach (var item in FilteredItems)
             {
+                var passwordLike = IsPasswordLike(item.Content);
+                var revealed = IsRevealed(item);
                 <tr>
                     <td>@FormatDateTime(item.DateCaptured)</td>
-                    <td>@item.Content</td>
+                    <td>
+                        @if (passwordLike && !revealed)
+                        {
+                            <span aria-label="Password-like snippet hidden">••••••••</span>
+                        }
+                        else
+                        {
+                            @item.Content
+                        }
+                    </td>
                     <td>@(item.Pinned ? "★" : "")</td>
                     <td class="text-nowrap">
                         <div class="btn-group">
-                            <button class="btn btn-sm btn-info" @onclick="() => CopyItemAsync(item)">Copy</button>
-                            <button class="btn btn-sm btn-secondary" @onclick="() => TogglePin(item)">@((item.Pinned) ? "Unpin" : "Pin")</button>
-                            <button class="btn btn-sm btn-danger" @onclick="() => DeleteItem(item)">Delete</button>
+                            @if (passwordLike)
+                            {
+                                <button type="button" class="btn btn-sm btn-outline-secondary"
+                                        @onclick="() => ToggleReveal(item)"
+                                        aria-pressed="@revealed"
+                                        aria-label="@(revealed ? "Hide snippet content" : "Reveal snippet content")"
+                                        title="@(revealed ? "Hide snippet content" : "Reveal snippet content")">
+                                    @(revealed ? "Hide" : "Show")
+                                </button>
+                            }
+                            <button type="button" class="btn btn-sm btn-info" title="Copy snippet to clipboard" aria-label="Copy snippet to clipboard" @onclick="() => CopyItemAsync(item)">Copy</button>
+                            <button type="button" class="btn btn-sm btn-secondary" title="@(item.Pinned ? "Unpin snippet" : "Pin snippet")" aria-label="@(item.Pinned ? "Unpin snippet" : "Pin snippet")" @onclick="() => TogglePin(item)">@((item.Pinned) ? "Unpin" : "Pin")</button>
+                            <button type="button" class="btn btn-sm btn-danger" title="Delete snippet" aria-label="Delete snippet" @onclick="() => DeleteItem(item)">Delete</button>
                         </div>
                     </td>
                 </tr>
@@ -42,26 +63,40 @@
 <div class="d-block d-sm-none">
     @foreach (var item in FilteredItems)
     {
+        var passwordLike = IsPasswordLike(item.Content);
+        var revealed = IsRevealed(item);
         <div class="card clipboard-item mb-2">
             <div class="card-body p-2">
                 <div class="d-flex justify-content-between align-items-start">
                     <div class="small text-muted">@FormatDateTime(item.DateCaptured)</div>
                     @if (item.Pinned)
                     {
-                        <div class="text-warning">★</div>
+                        <div class="text-warning" aria-label="Pinned">★</div>
                     }
                 </div>
-                <p class="card-text mt-2">@item.Content</p>
-                <div class="row g-1">
-                    <div class="col-4">
-                        <button class="btn btn-sm btn-primary w-100" @onclick="() => CopyItemAsync(item)">Copy</button>
-                    </div>
-                    <div class="col-4">
-                        <button class="btn btn-sm btn-secondary w-100" @onclick="() => TogglePin(item)">@((item.Pinned) ? "Unpin" : "Pin")</button>
-                    </div>
-                    <div class="col-4">
-                        <button class="btn btn-sm btn-danger w-100" @onclick="() => DeleteItem(item)">Delete</button>
-                    </div>
+                <p class="card-text mt-2">
+                    @if (passwordLike && !revealed)
+                    {
+                        <span aria-label="Password-like snippet hidden">••••••••</span>
+                    }
+                    else
+                    {
+                        @item.Content
+                    }
+                </p>
+                <div class="d-flex flex-wrap gap-1">
+                    @if (passwordLike)
+                    {
+                        <button type="button" class="btn btn-sm btn-outline-secondary" @onclick="() => ToggleReveal(item)"
+                                aria-pressed="@revealed"
+                                aria-label="@(revealed ? "Hide snippet content" : "Reveal snippet content")"
+                                title="@(revealed ? "Hide snippet content" : "Reveal snippet content")">
+                            @(revealed ? "Hide" : "Show")
+                        </button>
+                    }
+                    <button type="button" class="btn btn-sm btn-primary" title="Copy snippet to clipboard" aria-label="Copy snippet to clipboard" @onclick="() => CopyItemAsync(item)">Copy</button>
+                    <button type="button" class="btn btn-sm btn-secondary" title="@(item.Pinned ? "Unpin snippet" : "Pin snippet")" aria-label="@(item.Pinned ? "Unpin snippet" : "Pin snippet")" @onclick="() => TogglePin(item)">@((item.Pinned) ? "Unpin" : "Pin")</button>
+                    <button type="button" class="btn btn-sm btn-danger" title="Delete snippet" aria-label="Delete snippet" @onclick="() => DeleteItem(item)">Delete</button>
                 </div>
             </div>
         </div>

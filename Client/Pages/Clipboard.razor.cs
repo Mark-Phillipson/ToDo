@@ -18,11 +18,13 @@ namespace BlazorApp.Client.Pages
 
         protected List<ClipboardItem> items = new();
         protected string SearchTerm { get; set; } = string.Empty;
+        private readonly HashSet<string> _revealedItemIds = new(StringComparer.Ordinal);
 
         protected override async Task OnInitializedAsync()
         {
             items = ClipboardService.GetAll();
             ClipboardService.OnChange += UpdateItems;
+            await Task.CompletedTask;
         }
 
         private void UpdateItems()
@@ -36,6 +38,34 @@ namespace BlazorApp.Client.Pages
                 ? items
                 : items.Where(i => (i.Content ?? string.Empty).IndexOf(SearchTerm ?? string.Empty, StringComparison.OrdinalIgnoreCase) >= 0);
 
+        // Deliberately conservative: only hide long, whitespace-free strings with
+        // several character classes, plus long token-like strings.
+        protected static bool IsPasswordLike(string? content)
+        {
+            if (string.IsNullOrWhiteSpace(content))
+                return false;
+
+            var value = content.Trim();
+            if (value.Length < 12 || value.Any(char.IsWhiteSpace))
+                return false;
+
+            var characterClasses = 0;
+            if (value.Any(char.IsLower)) characterClasses++;
+            if (value.Any(char.IsUpper)) characterClasses++;
+            if (value.Any(char.IsDigit)) characterClasses++;
+            if (value.Any(c => !char.IsLetterOrDigit(c))) characterClasses++;
+
+            return characterClasses >= 3 || (value.Length >= 24 && characterClasses >= 2);
+        }
+
+        protected bool IsRevealed(ClipboardItem item) => _revealedItemIds.Contains(item.Id);
+
+        protected void ToggleReveal(ClipboardItem item)
+        {
+            if (!_revealedItemIds.Add(item.Id))
+                _revealedItemIds.Remove(item.Id);
+        }
+
         protected async Task CopyItemAsync(ClipboardItem item)
         {
             await JSRuntime.InvokeVoidAsync("clipboardCopy.copyText", item.Content);
@@ -44,7 +74,11 @@ namespace BlazorApp.Client.Pages
         }
 
         protected async Task TogglePin(ClipboardItem item) => await ClipboardService.TogglePinAsync(item.Id);
-        protected async Task DeleteItem(ClipboardItem item) => await ClipboardService.RemoveAsync(item.Id);
+        protected async Task DeleteItem(ClipboardItem item)
+        {
+            _revealedItemIds.Remove(item.Id);
+            await ClipboardService.RemoveAsync(item.Id);
+        }
 
         protected string FormatDateTime(DateTime dt)
         {
